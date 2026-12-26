@@ -202,6 +202,7 @@ app.use((req, res) => {
 if (manager.configured) {
 	manager.connect()
 }
+manager.startRediscoveryWatch()
 
 const server = app.listen(PORT, HOST, () => {
 	// eslint-disable-next-line no-console
@@ -209,6 +210,7 @@ const server = app.listen(PORT, HOST, () => {
 })
 
 const shutdown = () => {
+	manager.stopRediscoveryWatch()
 	manager.disconnect()
 	server.close(() => process.exit(0))
 }

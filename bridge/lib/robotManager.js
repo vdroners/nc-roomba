@@ -30,6 +30,12 @@ const {
 	saveBridgeConfig,
 	shouldStopBeforeDock,
 } = require('./binFullStop')
+const {
+	RediscoveryController,
+	loadPersistedRobotIp,
+	rediscoveryStatePath,
+	savePersistedRobotIp,
+} = require('./rediscovery')
 
 const BRIDGE_VERSION = require('../package.json').version
 
@@ -169,7 +175,16 @@ class RobotManager extends EventEmitter {
 		this.mock = env.ROOMBA_MOCK === '1'
 		this.blid = env.BLID || ''
 		this.password = env.PASSWORD || ''
-		this.ip = env.ROBOT_IP || ''
+		this.configuredIp = env.ROBOT_IP || ''
+		this.ip = this.configuredIp
+		this.rediscoveryStatePath = rediscoveryStatePath(env)
+		this.lastRediscoveryAt = null
+		this.rediscovered = false
+		const persistedIp = this.mock ? null : loadPersistedRobotIp(this.rediscoveryStatePath, this.configuredIp)
+		if (persistedIp) {
+			this.ip = persistedIp
+			this.rediscovered = true
+		}
 		this.firmware = Number(env.FIRMWARE_VERSION || 2) === 1 ? 1 : 2
 		this.robot = null
 		this.raw = this.mock ? mockSeedState() : {}
@@ -204,6 +219,21 @@ class RobotManager extends EventEmitter {
 			updated_at: new Date().toISOString(),
 		}
 		this._softapRunning = false
+		this.rediscovery = new RediscoveryController({
+			discover: () => this.discover(),
+			snapshot: () => ({
+				connected: this.connected,
+				ip: this.ip,
+				blid: this.blid,
+				mock: this.mock,
+				configured: this.configured,
+			}),
+			applyIp: (ip) => this.#applyRediscoveredIp(ip),
+			log: (message) => this.log(message),
+			disconnectedMs: Number(env.ROOMBA_REDISCOVERY_AFTER_MS || 60_000),
+			failThreshold: Number(env.ROOMBA_REDISCOVERY_FAILS || 3),
+			cooldownMs: Number(env.ROOMBA_REDISCOVERY_COOLDOWN_MS || 180_000),
+		})
 
 		// App-level setting (not a robot firmware preference): pause before the
 		// robot tucks itself under a hard-to-reach dock when the bin is full.
@@ -477,6 +507,7 @@ class RobotManager extends EventEmitter {
 		this.robot.on('connect', () => {
 			this.connected = true
 			this.conflict = null
+			if (this.rediscovery) this.rediscovery.noteConnected()
 			this.#publish()
 		})
 		this.robot.on('state', (state) => {
@@ -484,10 +515,12 @@ class RobotManager extends EventEmitter {
 		})
 		this.robot.on('close', () => {
 			this.connected = false
+			if (this.rediscovery) this.rediscovery.noteFailure()
 			this.#publish()
 		})
 		this.robot.on('offline', () => {
 			this.connected = false
+			if (this.rediscovery) this.rediscovery.noteFailure()
 			this.#publish()
 		})
 		this.robot.on('error', (err) => {
@@ -557,6 +590,8 @@ class RobotManager extends EventEmitter {
 			uptime_s: Math.round((Date.now() - this.startedAt) / 1000),
 			firmware_version: this.firmware,
 			robot_ip: this.ip || null,
+			rediscovered: Boolean(this.rediscovered),
+			last_rediscovery_at: this.lastRediscoveryAt,
 			blid_present: Boolean(this.blid),
 			last_command: this.lastCommand,
 			updated_at: this.updatedAt,
@@ -1467,6 +1502,33 @@ class RobotManager extends EventEmitter {
 		this.emit('state', this.getState())
 	}
 
+	#applyRediscoveredIp(ip) {
+		const previous = this.ip
+		this.ip = String(ip)
+		this.rediscovered = Boolean(this.configuredIp && this.ip !== this.configuredIp)
+		this.lastRediscoveryAt = new Date().toISOString()
+		const saved = savePersistedRobotIp(this.rediscoveryStatePath, {
+			ip: this.ip,
+			configuredIp: this.configuredIp,
+			updatedAt: this.lastRediscoveryAt,
+		})
+		if (!saved) {
+			this.log('rediscovery: could not persist the new robot_ip; keeping it in memory')
+		}
+		if (previous !== this.ip) {
+			this.connect()
+		}
+	}
+
+	startRediscoveryWatch() {
+		if (this.mock || !this.configured) return
+		this.rediscovery.start()
+	}
+
+	stopRediscoveryWatch() {
+		if (this.rediscovery) this.rediscovery.stop()
+	}
+
 	/**
 	 * @param {unknown} err
 	 */
@@ -1488,6 +1550,7 @@ class RobotManager extends EventEmitter {
 			this.lastError = message
 		}
 		this.connected = false
+		if (this.rediscovery) this.rediscovery.noteFailure()
 		this.#publish()
 	}
 
