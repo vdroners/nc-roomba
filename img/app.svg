@@ -1,7 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="NC Roomba">
-	<!-- Robot vac disc with home button. Single-ink for NC nav mask. -->
-	<path fill="currentColor" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z"/>
-	<path fill="currentColor" d="M12 7.2L16.2 11v4.3h-2.4v-2.6H10.2v2.6H7.8V11L12 7.2z"/>
-	<path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M7.5 16.2q4.5 2.2 9 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="9.2" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M5.3 9.6A7.2 7.2 0 0 1 18.7 9.6L16.3 10.6A4.7 4.7 0 0 0 7.7 10.6Z" fill="#fff"/>
+  <circle cx="12" cy="15.2" r="2.3" fill="#fff"/>
 </svg>
