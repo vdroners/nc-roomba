@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.7] - 2027-01-01
+
+### Changed
+- New app icon: a robot vacuum seen from above (body, bumper band, button). The top-bar `img/app.svg` is now white (it used `currentColor`, which renders black, so it clashed with the other apps and vanished on a bright header). The new dark `img/app-dark.svg` is used by the Administration settings section, notifications and activity, so the icon shows in the light and the dark theme.
+
 ## [0.12.6] - 2026-11-14
 
 ### Added

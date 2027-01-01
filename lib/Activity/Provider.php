@@ -35,7 +35,7 @@ class Provider implements IProvider
 		$robot = (string) ($params['robot'] ?? 'Roomba');
 
 		$event->setIcon(
-			$this->url->getAbsoluteURL($this->url->imagePath(Application::APP_ID, 'app.svg')),
+			$this->url->getAbsoluteURL($this->url->imagePath(Application::APP_ID, 'app-dark.svg')),
 		);
 
 		switch ($event->getSubject()) {

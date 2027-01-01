@@ -67,7 +67,7 @@ class Notifier implements INotifier
 		}
 
 		$notification->setIcon(
-			$this->url->getAbsoluteURL($this->url->imagePath(Application::APP_ID, 'app.svg')),
+			$this->url->getAbsoluteURL($this->url->imagePath(Application::APP_ID, 'app-dark.svg')),
 		);
 		$notification->setLink(
 			$this->url->linkToRouteAbsolute(Application::APP_ID . '.page.index'),
