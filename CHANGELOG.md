@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.8] - 2027-01-01
+
+### Changed
+- The status strip at the top left of the app now starts with the NC Roomba colour tile (`img/banner-tile.svg`, 36 x 36 px): the white robot glyph on a rounded green gradient square. It sits to the left of the robot name chip; the chips stay centred on it in the light and the dark theme.
+
 ## [0.12.7] - 2027-01-01
 
 ### Changed

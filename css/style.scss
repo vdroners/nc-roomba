@@ -210,6 +210,17 @@ body[data-theme-light-highcontrast] {
 	z-index: 20;
 }
 
+// App colour tile at the head of the strip. It is taller than the chips
+// (36 px against ~28 px); the strip's align-items: center keeps the chips
+// on its middle line. The artwork carries its own colours, so it reads the
+// same in the light and the dark theme.
+.nc-roomba-banner-tile {
+	display: block;
+	flex: none;
+	height: 36px;
+	width: 36px;
+}
+
 .nc-roomba-chip {
 	align-items: center;
 	background: var(--color-background-dark);
