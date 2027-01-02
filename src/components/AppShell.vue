@@ -1,5 +1,26 @@
 <template>
 	<div :class="['nc-roomba-app-shell', { 'is-cleaning': isCleaning }]">
+		<!-- NC family banner, laid out like the NC-GCS app shell: colour tile,
+		     app name, robot name, then room for actions. Live state stays in the
+		     status strip directly beneath. -->
+		<header class="nc-roomba-banner" data-testid="app-banner">
+			<!-- Decorative (alt=""): the app name sits right next to it. -->
+			<img
+				class="nc-roomba-banner__tile"
+				:src="bannerTileUrl"
+				alt=""
+				width="36"
+				height="36"
+				data-testid="banner-tile">
+			<h1 class="nc-roomba-banner__title" data-testid="banner-title">
+				NC Roomba
+			</h1>
+			<span class="nc-roomba-banner__subtitle" data-testid="banner-subtitle">{{ bannerRobotName }}</span>
+			<span v-if="$slots['banner-actions']" class="nc-roomba-banner__actions">
+				<slot name="banner-actions" />
+			</span>
+		</header>
+
 		<StatusStrip
 			:state="state"
 			:age-s="ageS"
@@ -83,6 +104,7 @@
 
 <script>
 import { isBridgeUnreachable, isCleaningCycle } from '@/utils/format.js'
+import { imagePath } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 import ConnectionHealthDrawer from './ConnectionHealthDrawer.vue'
@@ -96,8 +118,11 @@ const TABS = [
 ]
 
 /**
- * Shell layout from the plan: sticky status strip, section nav, the active view
- * in the default slot, and the connection-health drawer.
+ * Shell layout from the plan: the NC family banner (tile, app name, robot
+ * name), the sticky status strip, section nav, the active view in the default
+ * slot, and the connection-health drawer.
+ *
+ * Slot `banner-actions`: optional controls at the right of the banner.
  */
 export default {
 	name: 'AppShell',
@@ -158,7 +183,10 @@ export default {
 	},
 
 	data() {
-		return { tabs: TABS }
+		return {
+			tabs: TABS,
+			bannerTileUrl: imagePath('nc_roomba', 'banner-tile.svg'),
+		}
 	},
 
 	computed: {
@@ -176,7 +204,17 @@ export default {
 			return isBridgeUnreachable(this.state)
 		},
 
-		/** @returns {string} the robot's display name, for the banner copy */
+		/**
+		 * Banner subtitle: the same name the status strip's name chip shows, with
+		 * the same fallback while no robot has reported yet.
+		 *
+		 * @returns {string} the robot's display name
+		 */
+		bannerRobotName() {
+			return (this.state && this.state.name) || 'Roomba'
+		},
+
+		/** @returns {string} the robot's display name, for the unreachable note */
 		robotName() {
 			return (this.state && this.state.name) || 'robot'
 		},

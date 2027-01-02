@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.9] - 2027-01-01
+
+### Changed
+- NC family banner above the status strip, laid out like the NC-GCS app shell: the colour tile (moved out of the strip), the app name "NC Roomba", and the robot name as the subtitle ("Roomba" until a robot has reported). It is 56 px high, tinted with the app accent, and follows the Nextcloud light / dark theme. The status strip beneath keeps all of its chips. A `banner-actions` slot leaves room on the right for controls.
+- New `css/nc-family-tokens.scss`: the few NC-GCS theme tokens the banner uses (`--nc-gcs-bg-surface`, text, border, font, radius, spacing, banner height), same names and dark / light values as `nc-gcs-theme.css`, scoped to the app's roots. The rest of the palette is unchanged.
+- The app accent (`--nc-app-accent`) is now the tile emerald `#34d399` instead of brass `#c4a574`, and is used for identity only: the banner, the active section tab and the focus ring (`#047857`, the tile's dark stop, on the light theme). Status chips, badges, the active timeline band, the identity card and list selections moved to a `--nc-roomba-brass-soft` token that keeps their current brass colour.
+- Tests: `vitest.config.cjs` gains a small test-only Vue 2 SFC loader so specs can mount real components; `bannerTile.spec.js` now mounts the AppShell and checks the banner, and `familyTheme.spec.js` checks the accent and the tokens.
+
 ## [0.12.8] - 2027-01-01
 
 ### Changed

@@ -8,6 +8,10 @@
  * Layout target: desktop + 390px phones (control pad stays tappable).
  */
 
+// NC family tokens (--nc-gcs-*) for the banner at the top of the app, copied
+// from NC-GCS so the banner reads like the parent app's.
+@use 'nc-family-tokens';
+
 /*
  * Tokens are scoped to the app's own roots, never `:root`.
  *
@@ -22,10 +26,22 @@
  */
 #nc-roomba-root,
 #nc-roomba-admin {
-	--nc-app-accent: #c4a574;
-	--nc-app-accent-soft: rgba(196, 165, 116, 0.18);
+	/* App accent = the colour tile (img/banner-tile.svg, #34d399 to #047857).
+	 * Identity only: the banner, the active section tab and the focus ring.
+	 * Status colours and fills stay on the brass tokens below, which keep
+	 * their values. */
+	--nc-app-accent: #34d399;
+	--nc-app-accent-soft: rgba(52, 211, 153, 0.18);
+	/* Accent as a line (active-tab border, focus ring): needs 3:1 against the
+	 * page. The accent itself on dark, the tile's dark stop on light (see
+	 * nc-roomba-light-ink below). */
+	--nc-app-accent-line: var(--nc-app-accent);
 	--nc-app-border: rgba(196, 165, 116, 0.35);
 	--nc-roomba-brass: #c4a574;
+	/* Soft brass wash for "ok" chips, badges, the active timeline band, the
+	 * identity card and list selections (it was the accent tint; these keep
+	 * their colour now that the accent is emerald). */
+	--nc-roomba-brass-soft: rgba(196, 165, 116, 0.18);
 	--nc-roomba-brass-bright: #e0c896;
 	--nc-roomba-charcoal: #1a1a1c;
 	--nc-roomba-charcoal-soft: #2a2a2e;
@@ -119,6 +135,8 @@
  * surfaces and the default ink 9.19:1 on a dark page background.
  */
 @mixin nc-roomba-light-ink {
+	// Tile dark stop: 5.5:1 on #ffffff, 5.0:1 on #f5f5f5.
+	--nc-app-accent-line: #047857;
 	--nc-roomba-ink: #755a24;
 	--nc-roomba-graphic: #9c7c38;
 	--nc-roomba-gauge-dock: #1565c0;
@@ -194,6 +212,67 @@ body[data-theme-light-highcontrast] {
 	}
 }
 
+/* ─── NC family banner ───────────────────────────────────────────────── *
+ * The NC-GCS app-shell banner: colour tile, app name, robot name on the
+ * right, then room for actions. 56 px high, above the status strip. It uses
+ * only the --nc-gcs-* tokens from nc-family-tokens.scss plus the app accent,
+ * so it follows the Nextcloud light / dark theme like the parent app. */
+.nc-roomba-banner {
+	align-items: center;
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--nc-app-accent) 22%, var(--nc-gcs-bg-surface)) 0%,
+		var(--nc-gcs-bg-surface) 100%
+	);
+	border-bottom: 1px solid var(--nc-gcs-border);
+	box-sizing: border-box;
+	color: var(--nc-gcs-text-primary);
+	display: flex;
+	flex: none;
+	font-family: var(--nc-gcs-font-sans);
+	gap: var(--nc-gcs-space-md);
+	min-height: var(--nc-gcs-app-shell-banner-height);
+	padding: 0 var(--nc-gcs-space-lg);
+
+	// App colour tile (img/banner-tile.svg). The artwork carries its own
+	// colours, so it reads the same in the light and the dark theme.
+	&__tile {
+		border-radius: var(--nc-gcs-radius-sm);
+		display: block;
+		flex: none;
+		height: 36px;
+		width: 36px;
+	}
+
+	&__title {
+		color: var(--nc-gcs-text-primary);
+		flex: none;
+		font-size: var(--nc-gcs-text-lg);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		line-height: 1.25;
+		margin: 0;
+		white-space: nowrap;
+	}
+
+	// Robot name. A long name wraps rather than pushing the banner sideways.
+	&__subtitle {
+		color: var(--nc-gcs-text-muted);
+		font-size: var(--nc-gcs-text-sm);
+		margin-left: auto;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		text-align: end;
+	}
+
+	&__actions {
+		align-items: center;
+		display: inline-flex;
+		flex: none;
+		gap: var(--nc-gcs-space-md);
+	}
+}
+
 /* ─── Status strip ───────────────────────────────────────────────────── */
 
 .nc-roomba-status-strip {
@@ -208,17 +287,6 @@ body[data-theme-light-highcontrast] {
 	position: sticky;
 	top: 0;
 	z-index: 20;
-}
-
-// App colour tile at the head of the strip. It is taller than the chips
-// (36 px against ~28 px); the strip's align-items: center keeps the chips
-// on its middle line. The artwork carries its own colours, so it reads the
-// same in the light and the dark theme.
-.nc-roomba-banner-tile {
-	display: block;
-	flex: none;
-	height: 36px;
-	width: 36px;
 }
 
 .nc-roomba-chip {
@@ -252,7 +320,7 @@ body[data-theme-light-highcontrast] {
 	}
 
 	&.ok {
-		background: var(--nc-app-accent-soft);
+		background: var(--nc-roomba-brass-soft);
 		border-color: color-mix(in srgb, var(--nc-roomba-graphic) 55%, transparent);
 		color: var(--nc-roomba-ink);
 	}
@@ -287,9 +355,10 @@ body[data-theme-light-highcontrast] {
 		padding: 0.35rem 0.9rem;
 		transition: border-color 0.2s ease, background 0.2s ease;
 
+		// Active tab carries the app accent (identity, not status).
 		&.active {
 			background: var(--nc-app-accent-soft);
-			border-color: var(--nc-roomba-graphic);
+			border-color: var(--nc-app-accent-line);
 			font-weight: 600;
 		}
 	}
@@ -478,7 +547,7 @@ body[data-theme-light-highcontrast] {
 		padding: 0.2rem 0.65rem;
 		text-transform: uppercase;
 
-		&.is-ok { background: var(--nc-app-accent-soft); color: var(--nc-roomba-ink); }
+		&.is-ok { background: var(--nc-roomba-brass-soft); color: var(--nc-roomba-ink); }
 		&.is-run { background: rgba(196, 165, 116, 0.22); color: var(--nc-roomba-ink); }
 		&.is-dock { background: color-mix(in srgb, var(--nc-roomba-state-dock) 20%, transparent); color: var(--color-main-text); }
 		&.is-warn { background: color-mix(in srgb, var(--nc-roomba-state-pause) 22%, transparent); color: var(--color-warning-text, var(--color-main-text)); }
@@ -969,7 +1038,7 @@ body[data-theme-light-highcontrast] {
 .nc-roomba-achv__item:focus-visible,
 .nc-roomba-chip--button:focus-visible,
 .nc-roomba-list button:focus-visible {
-	outline: 2px solid var(--nc-roomba-graphic);
+	outline: 2px solid var(--nc-app-accent-line);
 	outline-offset: 2px;
 }
 
@@ -999,7 +1068,7 @@ body[data-theme-light-highcontrast] {
 	padding: 0.4rem 0.35rem;
 
 	&.is-active {
-		background: var(--nc-app-accent-soft);
+		background: var(--nc-roomba-brass-soft);
 		color: var(--nc-roomba-ink);
 	}
 
@@ -1099,7 +1168,7 @@ body[data-theme-light-highcontrast] {
 	// Identity card (model / firmware): brass-tinted so it reads as "about this
 	// robot" rather than another wear counter.
 	&--identity .nc-roomba-stats__item {
-		background: var(--nc-app-accent-soft, var(--color-background-hover));
+		background: var(--nc-roomba-brass-soft, var(--color-background-hover));
 		border: 1px solid color-mix(in srgb, var(--nc-roomba-graphic) 45%, transparent);
 
 		// The brass wash darkens the tile enough that --color-text-maxcontrast
@@ -1155,7 +1224,7 @@ body[data-theme-light-highcontrast] {
 		width: 100%;
 
 		&.active {
-			background: var(--nc-app-accent-soft);
+			background: var(--nc-roomba-brass-soft);
 			border-color: var(--nc-roomba-graphic);
 		}
 	}
@@ -1367,7 +1436,7 @@ body[data-theme-light-highcontrast] {
 		&.active,
 		&:hover {
 			border-color: var(--nc-roomba-graphic);
-			background: var(--nc-app-accent-soft);
+			background: var(--nc-roomba-brass-soft);
 		}
 	}
 }
@@ -1459,6 +1528,11 @@ body[data-theme-light-highcontrast] {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
+	.nc-roomba-banner {
+		gap: 0.5rem;
+		padding: 0 0.6rem;
+	}
+
 	.nc-roomba-week-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -1512,7 +1586,7 @@ body[data-theme-light-highcontrast] {
 			box-shadow: var(--nc-roomba-shadow-md);
 			transform: translateY(-1px);
 		}
-		&.active { border-color: var(--nc-roomba-graphic); background: var(--nc-app-accent-soft); }
+		&.active { border-color: var(--nc-roomba-graphic); background: var(--nc-roomba-brass-soft); }
 	}
 
 	&__head {
@@ -1548,7 +1622,7 @@ body[data-theme-light-highcontrast] {
 	padding: 0.1rem 0.5rem;
 	text-transform: uppercase;
 
-	&.is-ok { background: var(--nc-app-accent-soft); color: var(--nc-roomba-ink); }
+	&.is-ok { background: var(--nc-roomba-brass-soft); color: var(--nc-roomba-ink); }
 	&.is-danger { background: rgba(244, 67, 54, 0.18); color: var(--color-error-text, var(--color-main-text)); }
 	&.is-run { background: rgba(196, 165, 116, 0.22); color: var(--nc-roomba-ink); }
 }

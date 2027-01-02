@@ -1,14 +1,5 @@
 <template>
 	<div class="nc-roomba-status-strip" data-testid="status-strip">
-		<!-- App colour tile (img/banner-tile.svg). alt="" because the name chip
-		     and the Nextcloud top bar already say what this is. -->
-		<img
-			class="nc-roomba-banner-tile"
-			:src="bannerTileUrl"
-			width="36"
-			height="36"
-			alt=""
-			data-testid="banner-tile">
 		<span class="nc-roomba-chip nc-roomba-chip--name">{{ name }}</span>
 		<span
 			v-if="isMock"
@@ -40,8 +31,6 @@
 </template>
 
 <script>
-import { imagePath } from '@nextcloud/router'
-
 import {
 	batteryClass,
 	batteryLabel,
@@ -82,10 +71,6 @@ export default {
 			type: Boolean,
 			default: false,
 		},
-	},
-
-	data() {
-		return { bannerTileUrl: imagePath('nc_roomba', 'banner-tile.svg') }
 	},
 
 	computed: {
